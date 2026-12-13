@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 from datetime import timedelta
 
 import aiohttp
-from homeassistant.components.sensor import SensorEntity
+from homeassistant.components.sensor import SensorEntity, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -17,7 +17,6 @@ from homeassistant.helpers.update_coordinator import (
 from .const import (
     DOMAIN,
     BASE_URL,
-    LEVEL_PREFIX,
     SCAN_INTERVAL_HOURS,
     LEVEL_LABELS,
     TREND_LABELS,
@@ -183,6 +182,7 @@ def _slugify(text: str) -> str:
 
 class PIAPollenSensor(CoordinatorEntity, SensorEntity):
     _attr_has_entity_name = True
+    _attr_state_class = SensorStateClass.MEASUREMENT
 
     def __init__(
         self,
@@ -214,13 +214,11 @@ class PIAPollenSensor(CoordinatorEntity, SensorEntity):
         return "mdi:flower-pollen"
 
     @property
-    def native_value(self) -> str | None:
+    def native_value(self) -> int | None:
         data = self.coordinator.data.get(self._taxon)
         if not data:
             return None
-        level = data["level"]
-        prefix = LEVEL_PREFIX.get(self.coordinator.lang, "Nivel")
-        return f"{prefix} {level}"
+        return data["level"]
 
     @property
     def extra_state_attributes(self) -> dict:
