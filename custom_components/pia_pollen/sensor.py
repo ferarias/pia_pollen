@@ -17,6 +17,7 @@ from homeassistant.helpers.update_coordinator import (
 from .const import (
     DOMAIN,
     BASE_URL,
+    LEVEL_PREFIX,
     SCAN_INTERVAL_HOURS,
     LEVEL_LABELS,
     TREND_LABELS,
@@ -30,12 +31,8 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    locality = entry.data["locality"]
-    lang = entry.data["lang"]
-    url = BASE_URL.format(locality=locality, lang=lang)
-
-    coordinator = PIAPollenCoordinator(hass, url, locality, lang)
-    await coordinator.async_config_entry_first_refresh()
+    coordinator: PIAPollenCoordinator = hass.data[DOMAIN][entry.entry_id]
+    locality = coordinator.locality
 
     entities = [
         PIAPollenSensor(coordinator, taxon_name, locality)
